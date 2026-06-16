@@ -1,0 +1,25 @@
+# Alvo
+CONFIG_IDF_TARGET="esp32c3"
+
+# HTTPS: usa o pacote de certificados embutido do ESP-IDF (esp_crt_bundle).
+CONFIG_MBEDTLS_CERTIFICATE_BUNDLE=y
+CONFIG_MBEDTLS_CERTIFICATE_BUNDLE_DEFAULT_FULL=y
+
+# arduino-esp32 (NetworkClientSecure/ssl_client.cpp) so compila com os
+# ciphersuites PSK do mbedTLS habilitados. Sem PSK, o arquivo vira objeto
+# vazio e da "undefined reference to start_ssl_client" no link.
+CONFIG_MBEDTLS_PSK_MODES=y
+CONFIG_MBEDTLS_KEY_EXCHANGE_PSK=y
+
+# Log padrao em nivel INFO (bom para acompanhar pelo monitor serial)
+CONFIG_LOG_DEFAULT_LEVEL_INFO=y
+
+# Flash de 4 MB (ESP32-C3 Super Mini) com tabela de particoes customizada
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+
+# --- Arduino como componente do ESP-IDF ---
+# Arduino exige tick de 1ms e o autostart (gera app_main que chama setup()/loop()).
+CONFIG_FREERTOS_HZ=1000
+CONFIG_AUTOSTART_ARDUINO=y

@@ -1,0 +1,8 @@
+# Normaliza fim de linha (LF no repositorio)
+* text=auto eol=lf
+
+# Binarios (nao mexer)
+*.jpg  binary
+*.jpeg binary
+*.png  binary
+*.bin  binary

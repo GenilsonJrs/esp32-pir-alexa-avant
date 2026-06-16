@@ -1,0 +1,15 @@
+# Build do ESP-IDF
+build/
+sdkconfig
+sdkconfig.old
+
+# Componentes baixados pelo gerenciador (arduino-esp32) + lock
+managed_components/
+dependencies.lock
+
+# SEGREDOS: Wi-Fi e credenciais SinricPro (NUNCA versionar)
+main/secrets.h
+
+# Logs e capturas de teste serial
+*.log
+serial_*.txt
