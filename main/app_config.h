@@ -1,20 +1,23 @@
 #pragma once
-// =====================================================================
-//  Parametros ajustaveis do projeto.
-// =====================================================================
 
-// GPIO ligado ao pino OUT do sensor PIR HC-SR501.
-// Troque aqui se usar outra placa/pino (ESP32-S3, etc.).
 #define PIR_GPIO              4
 
-// Tempo de aquecimento do sensor apos ligar (ignoramos leituras nesse periodo).
-// O HC-SR501 precisa estabilizar. 30s em producao reduz disparos falsos no boot.
-// Apos ligar a ESP, espere ~30s para o sensor "armar".
 #define PIR_WARMUP_SECONDS    30
 
-// Quanto tempo a luz fica ligada apos o ULTIMO movimento detectado.
-// Em 15s para os testes iniciais. Depois aumente (ex.: 120 = 2 min).
-#define LIGHT_ON_SECONDS      15
+#define LIGHT_ON_SECONDS      30
 
-// Intervalo de leitura do sensor (ms). 100ms da uma resposta bem agil.
-#define POLL_INTERVAL_MS      100
+#define POLL_INTERVAL_MS      20
+
+#define PIR_MIN_PULSE_MS      200
+
+#define PIR_RETRIGGER_MS      1800
+
+#define PIR_PULSES_TO_CONFIRM 2
+
+#define PIR_PULSE_WINDOW_MS   10000
+
+#define LIGHT_REFRESH_NEEDS_CONFIRM 0
+
+#define PIR_GLITCH_LOG        1
+
+#define STATS_INTERVAL_SECONDS 60

@@ -44,6 +44,22 @@ O ESP envia `motion=detected` ao detectar movimento e `motion=notDetected` após
 `LIGHT_ON_SECONDS` parado. A Alexa reage a esses estados com duas Rotinas
 (ligar / desligar a lâmpada).
 
+### 🛡️ Filtro anti-falso-disparo
+
+O HC-SR501 (jumper em **H**, tempo no mínimo) estica **qualquer** gatilho —
+inclusive um pico de ruído RF/térmico — num pulso `HIGH` de ~1,2 s. Por isso
+confirmar movimento só pela presença do sinal (ou pela sua duração) deixa a luz
+acender sozinha. A confirmação exige **um** de dois critérios, que o ruído não
+satisfaz:
+
+1. **Retrigger real** — um `HIGH` contínuo por `PIR_RETRIGGER_MS` (presença de
+   verdade segura o OUT alto por vários segundos; o ruído fica em ~1,2 s); **ou**
+2. **Dois pulsos na janela** — `PIR_PULSES_TO_CONFIRM` pulsos válidos
+   (cada um ≥ `PIR_MIN_PULSE_MS`) dentro de `PIR_PULSE_WINDOW_MS`.
+
+Um pulso isolado de ~1,2 s é registrado como `PULSO isolado` e **ignorado**.
+Um resumo periódico (`[STATS]`) conta ruídos × confirmações para calibrar.
+
 ## 🛠️ Hardware
 
 | Componente | Detalhe |
@@ -117,9 +133,14 @@ cp main/secrets.h.example main/secrets.h
 **2. Parâmetros** (opcional) — em [`main/app_config.h`](main/app_config.h):
 
 ```c
-#define PIR_GPIO            4    // pino do sensor (mude p/ outra placa)
-#define LIGHT_ON_SECONDS    15   // tempo aceso após o último movimento
-#define PIR_WARMUP_SECONDS  30   // aquecimento do PIR no boot
+#define PIR_GPIO              4      // pino do sensor (mude p/ outra placa)
+#define LIGHT_ON_SECONDS      30     // tempo aceso após o último movimento
+#define PIR_WARMUP_SECONDS    30     // aquecimento do PIR no boot
+
+#define PIR_RETRIGGER_MS      1800   // HIGH contínuo que confirma sozinho
+#define PIR_PULSES_TO_CONFIRM 2      // nº de pulsos válidos p/ confirmar
+#define PIR_MIN_PULSE_MS      200    // duração mínima de um pulso válido
+#define PIR_PULSE_WINDOW_MS   10000  // janela p/ os pulsos acima
 ```
 
 **3. SinricPro + Alexa**
@@ -147,8 +168,10 @@ idf.py -p PORTA flash monitor
 I app: Wi-Fi OK em 1799 ms | IP: 192.168.1.104 | RSSI: -51 dBm
 I app: [NUVEM] Conectado ao SinricPro!
 I app: Sensor pronto. Monitorando movimento no GPIO4.
-I app: Movimento! Enviando motion=detected (ligar)...
-I app: Sem movimento por 15 s. Enviando motion=notDetected (desligar)...
+W app: PULSO isolado: 1245 ms (gap de 10745 ms desde o pulso anterior).
+I app: [STATS] ultimos 60 s: 0 glitch(es), 1 pulso(s) isolado(s), 0 confirmacao(oes).
+I app: Movimento CONFIRMADO (HIGH retriggerado). Enviando motion=detected (ligar)...
+I app: Sem movimento por 30 s. Enviando motion=notDetected (desligar)...
 ```
 
 ## 🔒 Nota técnica (NOSSL)
