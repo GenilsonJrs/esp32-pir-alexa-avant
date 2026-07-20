@@ -1,4 +1,4 @@
-<h1 align="center">💡 Presença Inteligente com ESP32 + Alexa</h1>
+<h1 align="center">Presença Inteligente com ESP32 + Alexa</h1>
 
 <p align="center">
   Sensor de movimento <b>PIR HC-SR501</b> que <b>liga</b> a lâmpada inteligente
@@ -21,30 +21,30 @@
 
 ---
 
-## ✨ O que faz
+## O que faz
 
-- 🚶 **Detecta presença** com o sensor PIR e **liga** a luz na hora.
-- 🕒 **Mantém acesa** enquanto houver movimento (o timer reinicia a cada detecção).
-- 🌙 **Desliga sozinha** após alguns segundos sem movimento (tempo configurável).
-- ☁️ **Tempo real** via WebSocket do SinricPro — **sem cota mensal** de requisições.
-- 🔌 **Autônomo**: roda em qualquer fonte 5V/USB, sem PC. Reconecta o Wi-Fi sozinho.
-- 🔧 **Reutilizável**: pinos, tempos e credenciais ficam isolados em 2 arquivos.
+- **Detecta presença** com o sensor PIR e **liga** a luz na hora.
+- **Mantém acesa** enquanto houver movimento (o timer reinicia a cada detecção).
+- **Desliga sozinha** após alguns segundos sem movimento (tempo configurável).
+- **Tempo real** via WebSocket do SinricPro — **sem cota mensal** de requisições.
+- **Autônomo**: roda em qualquer fonte 5V/USB, sem PC. Reconecta o Wi-Fi sozinho.
+- **Reutilizável**: pinos, tempos e credenciais ficam isolados em 2 arquivos.
 
-## 🧠 Como funciona
+## Como funciona
 
 ```mermaid
 flowchart LR
-    PIR["🔴 PIR HC-SR501"] -->|GPIO4 HIGH| ESP["📟 ESP32 (C3/S3)"]
-    ESP -->|WebSocket| SP["☁️ SinricPro"]
-    SP -->|Sensor de movimento| AL["🟦 Alexa"]
-    AL -->|Rotina liga/desliga| LUZ["💡 Luz Avant Neo"]
+    PIR[" PIR HC-SR501"] -->|GPIO4 HIGH| ESP[" ESP32 (C3/S3)"]
+    ESP -->|WebSocket| SP[" SinricPro"]
+    SP -->|Sensor de movimento| AL[" Alexa"]
+    AL -->|Rotina liga/desliga| LUZ[" Luz Avant Neo"]
 ```
 
 O ESP envia `motion=detected` ao detectar movimento e `motion=notDetected` após
 `LIGHT_ON_SECONDS` parado. A Alexa reage a esses estados com duas Rotinas
 (ligar / desligar a lâmpada).
 
-### 🛡️ Filtro anti-falso-disparo
+### Filtro anti-falso-disparo
 
 O HC-SR501 (jumper em **H**, tempo no mínimo) estica **qualquer** gatilho —
 inclusive um pico de ruído RF/térmico — num pulso `HIGH` de ~1,2 s. Por isso
@@ -60,7 +60,7 @@ satisfaz:
 Um pulso isolado de ~1,2 s é registrado como `PULSO isolado` e **ignorado**.
 Um resumo periódico (`[STATS]`) conta ruídos × confirmações para calibrar.
 
-## 🛠️ Hardware
+## Hardware
 
 | Componente | Detalhe |
 |---|---|
@@ -83,7 +83,7 @@ Um resumo periódico (`[STATS]`) conta ruídos × confirmações para calibrar.
 
 | HC-SR501 | ESP32 | Observação |
 |---|---|---|
-| **VCC** | **5V** (VBUS/VIN) | ⚠️ No 3V3 o sensor não dispara direito |
+| **VCC** | **5V** (VBUS/VIN) | No 3V3 o sensor não dispara direito |
 | **GND** | **GND** | — |
 | **OUT** | **GPIO4** | Saída já é 3,3V, segura para o GPIO |
 
@@ -105,7 +105,7 @@ Um resumo periódico (`[STATS]`) conta ruídos × confirmações para calibrar.
 
 > Foto do meu sensor como referência da posição real dos 2 trimpots e do jumper.
 
-## 📦 Dependências
+## Dependências
 
 - **ESP-IDF v5.5** ([guia de instalação](https://docs.espressif.com/projects/esp-idf/))
 - **arduino-esp32** `3.3.10` — baixado automaticamente (`main/idf_component.yml`)
@@ -115,7 +115,7 @@ Um resumo periódico (`[STATS]`) conta ruídos × confirmações para calibrar.
 > O core Arduino entra como **componente do ESP-IDF**: você usa o fluxo `idf.py`
 > normal, mas com as APIs do Arduino (WiFi, SinricPro) por dentro.
 
-## ⚙️ Configuração
+## Configuração
 
 **1. Credenciais** — copie o template e preencha com os seus dados:
 
@@ -148,7 +148,7 @@ cp main/secrets.h.example main/secrets.h
 2. No app da **Alexa**, ative a skill **SinricPro** e faça *Discover Devices*.
 3. Crie 2 Rotinas: **quando detectar movimento → ligar** a Avant; **quando não detectar → desligar**.
 
-## 🚀 Compilar e gravar
+## Compilar e gravar
 
 ```bash
 # ESP32-C3
@@ -162,7 +162,7 @@ idf.py -p PORTA flash monitor
 ```
 > No Windows, use o **ESP-IDF PowerShell** e a porta tipo `COM5`. Sair do monitor: `Ctrl + ]`.
 
-## 📋 Evidência (log serial)
+## Evidência (log serial)
 
 ```text
 I app: Wi-Fi OK em 1799 ms | IP: 192.168.1.104 | RSSI: -51 dBm
@@ -174,7 +174,7 @@ I app: Movimento CONFIRMADO (HIGH retriggerado). Enviando motion=detected (ligar
 I app: Sem movimento por 30 s. Enviando motion=notDetected (desligar)...
 ```
 
-## 🔒 Nota técnica (NOSSL)
+## Nota técnica (NOSSL)
 
 O WebSocket roda **sem TLS (porta 80)** — definido por `SINRICPRO_NOSSL` em
 [`components/SinricPro/CMakeLists.txt`](components/SinricPro/CMakeLists.txt) — porque o
@@ -182,14 +182,14 @@ O WebSocket roda **sem TLS (porta 80)** — definido por `SINRICPRO_NOSSL` em
 continuam **assinadas por HMAC** (o `APP_SECRET` nunca trafega e há proteção
 anti-replay), então o controle continua autenticado.
 
-## 📚 Referências e datasheets
+## Referências e datasheets
 
-- 📄 [ESP32-C3 — Datasheet (PDF)](https://www.espressif.com/sites/default/files/documentation/esp32-c3_datasheet_en.pdf)
-- 📄 [ESP32-S3 — Datasheet (PDF)](https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_en.pdf)
-- 📄 [HC-SR501 — Pinagem e datasheet (Components101)](https://components101.com/sensors/hc-sr501-pir-sensor)
-- 🔌 [arduino-esp32](https://github.com/espressif/arduino-esp32) · [SinricPro SDK](https://github.com/sinricpro/esp8266-esp32-sdk) · [ESP-IDF](https://docs.espressif.com/projects/esp-idf/)
+- [ESP32-C3 — Datasheet (PDF)](https://www.espressif.com/sites/default/files/documentation/esp32-c3_datasheet_en.pdf)
+- [ESP32-S3 — Datasheet (PDF)](https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_en.pdf)
+- [HC-SR501 — Pinagem e datasheet (Components101)](https://components101.com/sensors/hc-sr501-pir-sensor)
+- [arduino-esp32](https://github.com/espressif/arduino-esp32) · [SinricPro SDK](https://github.com/sinricpro/esp8266-esp32-sdk) · [ESP-IDF](https://docs.espressif.com/projects/esp-idf/)
 
-## 📁 Estrutura
+## Estrutura
 
 ```
 .
@@ -204,7 +204,7 @@ anti-replay), então o controle continua autenticado.
 └── sdkconfig.defaults         # configs (PSK, cert bundle, Arduino...)
 ```
 
-## 📝 Licença
+## Licença
 
 [MIT](LICENSE) — use, modifique e compartilhe à vontade. As bibliotecas em
 `components/` mantêm suas licenças originais.
